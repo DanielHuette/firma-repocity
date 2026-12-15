@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RepoCity – So läuft die Firma</title>
+<style>
+@font-face{font-family:Inter;src:url("assets/inter.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url("assets/jetbrains-mono.woff2") format("woff2");font-weight:100 800;font-display:swap}
+:root{
+  --grund:#2a2c30; --grund-tief:#232529;
+  --kachel-oben:#434a59; --kachel-unten:#323846;
+  --rand:rgba(255,255,255,.14); --rand-stark:rgba(255,255,255,.24);
+  --text:#f4f4f5; --text-2:#d4d4d8; --text-3:#b6bcc8;
+  --gold:#d2b58d; --gold-hell:#ecd3ac; --gold-tief:#a8834f;
+  --gruen:#4ade80; --grau:#8b8f97;
+  --ecke:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--text);background:#0a1a3c;min-height:100vh;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.farbgrund{position:fixed;inset:0;z-index:-3;pointer-events:none;background:
+  radial-gradient(110% 70% at 50% 115%,rgba(255,200,130,.62),rgba(236,170,100,.24) 45%,transparent 72%),
+  radial-gradient(50% 35% at 85% 100%,rgba(255,170,120,.22),transparent 70%),
+  radial-gradient(60% 45% at 12% -5%,rgba(96,150,255,.32),transparent 65%),
+  linear-gradient(180deg,#0a1a3c 0%,#12306a 52%,#1a3b7a 78%,#2c3f78 100%)}
+.kulisse{position:fixed;inset:0;z-index:-2;pointer-events:none;background:url("bilder/kulisse-dashboard.webp") center/cover no-repeat;opacity:.42;filter:grayscale(1) contrast(1.1);mix-blend-mode:luminosity;
+  -webkit-mask-image:radial-gradient(ellipse 62% 68% at 52% 46%,rgba(0,0,0,.25) 0%,rgba(0,0,0,.5) 45%,#000 100%);mask-image:radial-gradient(ellipse 62% 68% at 52% 46%,rgba(0,0,0,.25) 0%,rgba(0,0,0,.5) 45%,#000 100%)}
+.kulisse-marke{position:fixed;inset:60px 0 0 0;z-index:-1;pointer-events:none;background:url("bilder/repocity-marke-3d-gold-auf-blau-1600w.webp") center/cover no-repeat;opacity:.62;mix-blend-mode:screen;
+  -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 62%,rgba(0,0,0,.55) 80%,transparent 100%);mask-image:linear-gradient(180deg,#000 0%,#000 62%,rgba(0,0,0,.55) 80%,transparent 100%)}
+@media (max-width:860px){.kulisse-marke{opacity:.5}}
+.mono{font-family:"JetBrains Mono",Consolas,ui-monospace,monospace}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+header{position:sticky;top:0;z-index:20;backdrop-filter:blur(10px);background:rgba(10,24,56,.72);border-bottom:1px solid var(--rand)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+header .marke{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:.2px}
+header .marke img{height:28px;width:auto;border-radius:6px}
+.sprache{display:flex;gap:4px;padding:3px;border:1px solid var(--rand);border-radius:10px;background:rgba(0,0,0,.18)}
+.sprache button{background:none;border:0;color:var(--text-3);font:600 13px/1 Inter,system-ui;padding:7px 11px;border-radius:7px;cursor:pointer}
+.sprache button.an{background:linear-gradient(180deg,var(--kachel-oben),var(--kachel-unten));color:var(--text);box-shadow:inset 0 1px 0 rgba(255,255,255,.16)}
+
+.kopf{position:relative;margin:0;padding:0}
+.logo-buehne{position:relative;overflow:hidden;height:calc(100vh - 60px);height:calc(100svh - 60px);min-height:420px;will-change:transform,opacity;
+  -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 62%,rgba(0,0,0,.55) 80%,transparent 100%);mask-image:linear-gradient(180deg,#000 0%,#000 62%,rgba(0,0,0,.55) 80%,transparent 100%)}
+.runter{position:absolute;left:50%;bottom:90px;z-index:3;transform:translateX(-50%);display:grid;place-items:center;width:46px;height:46px;border-radius:50%;color:var(--gold-hell);background:rgba(20,22,26,.45);border:1px solid rgba(214,184,140,.5);backdrop-filter:blur(6px);animation:wippen 2.4s ease-in-out infinite;text-decoration:none}
+.runter svg{width:22px;height:22px}
+@keyframes wippen{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,7px)}}
+.logo-buehne > img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.wasserbild{position:absolute;inset:0;z-index:2;width:100%;height:100%;opacity:0;pointer-events:none;transition:opacity .35s ease}
+.wasserbild.ist-aktiv{opacity:1;transition:none}
+.titel{text-align:center;margin:-60px auto 10px;position:relative;z-index:2;max-width:980px;scroll-margin-top:70px}
+.titel h1,.titel > p{max-width:880px;margin-left:auto;margin-right:auto}
+.titel h1{font-size:clamp(30px,4.4vw,52px);line-height:1.08;font-weight:600;letter-spacing:-.6px}
+.titel p{margin-top:14px;color:var(--text-2);font-size:18px;line-height:1.55}
+
+.zahlen{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin:30px auto 0}
+.zahl{min-width:0;flex:1 1 200px;max-width:230px;padding:14px 18px;border-radius:14px;background:linear-gradient(180deg,var(--kachel-oben),var(--kachel-unten));border:1px solid var(--rand);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 10px 22px rgba(0,0,0,.38)}
+.zahl b{display:block;font-size:30px;font-weight:700;color:var(--gold-hell)}
+.zahl span{font-size:14px;color:var(--text-2)}
+
+.legende{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 22px;margin:26px auto 0;font-size:14.5px;color:var(--text-2)}
+.legende i{display:inline-block;vertical-align:middle;margin-right:8px}
+.punkt{width:10px;height:10px;border-radius:50%}
+.p-a{background:var(--gold);box-shadow:0 0 10px rgba(214,184,140,.8)}
+.p-b{background:transparent;border:2px solid var(--grau)}
+.p-c{background:transparent;border:2px dashed #d97757}
+.hitl{display:inline-flex;align-items:center;gap:6px;padding:3px 9px 3px 7px;border-radius:999px;font:600 12.5px/1.2 Inter,system-ui;color:#2a2014;background:linear-gradient(180deg,var(--gold-hell),var(--gold));box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 2px 6px rgba(0,0,0,.35);white-space:nowrap}
+.hitl svg{width:14px;height:14px}
+
+.org{position:relative;margin:56px auto 0;max-width:1240px;padding:0 24px 40px}
+.org svg.strahlen{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:0}
+.spur{fill:none;stroke:rgba(255,255,255,.14);stroke-width:1}
+.strahl{fill:none;stroke:var(--gold-hell);stroke-width:1.7;stroke-linecap:round;stroke-dasharray:1000 1400;animation:fuellen 4s linear infinite;filter:drop-shadow(0 0 3px rgba(214,184,140,.85))}
+.strahl.ruhig{stroke:var(--grau);stroke-dasharray:3 6;animation:none;filter:none;opacity:.7}
+@keyframes fuellen{0%{stroke-dashoffset:1000}100%{stroke-dashoffset:-1400}}
+
+.ebene{position:relative;z-index:1;display:flex;justify-content:center;gap:22px;flex-wrap:wrap}
+.ebene + .ebene{margin-top:70px}
+.knoten{position:relative;cursor:pointer;text-align:left;color:var(--text);font:inherit;border:1px solid var(--rand);border-radius:var(--ecke);
+  background:linear-gradient(180deg,var(--kachel-oben) 0%,var(--kachel-unten) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(0,0,0,.25),0 12px 26px rgba(0,0,0,.42),0 2px 4px rgba(0,0,0,.3);
+  transition:transform .22s cubic-bezier(.2,.7,.2,1),box-shadow .22s,border-color .22s}
+.knoten:hover,.knoten:focus-visible{transform:translateY(-5px);border-color:rgba(214,184,140,.55);outline:none;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 0 0 1px rgba(214,184,140,.25),0 20px 40px rgba(0,0,0,.5),0 0 28px rgba(214,184,140,.18)}
+.knoten.offen{border-color:var(--gold);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 0 0 1px rgba(214,184,140,.45),0 20px 40px rgba(0,0,0,.5),0 0 36px rgba(214,184,140,.26)}
+.knoten::before,.knoten::after{content:"";position:absolute;width:14px;height:14px;border-color:var(--gold);opacity:0;transition:opacity .22s}
+.knoten::before{top:-1px;left:-1px;border-top:2px solid;border-left:2px solid;border-top-left-radius:var(--ecke)}
+.knoten::after{bottom:-1px;right:-1px;border-bottom:2px solid;border-right:2px solid;border-bottom-right-radius:var(--ecke)}
+.knoten:hover::before,.knoten:hover::after,.knoten.offen::before,.knoten.offen::after{opacity:1}
+
+.chef{width:min(420px,100%);padding:18px 22px;display:flex;gap:14px;align-items:center;cursor:default}
+.chef .rolle{font-size:13px;color:var(--gold-hell);font-weight:600;letter-spacing:.3px;text-transform:uppercase}
+.chef h3{font-size:21px;margin-top:3px}
+.chef p{font-size:14.5px;color:var(--text-2);margin-top:4px;line-height:1.45}
+.avatar{flex:0 0 52px;height:52px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(180deg,var(--gold-hell),var(--gold-tief));color:#2a2014;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 14px rgba(0,0,0,.4)}
+.avatar svg{width:28px;height:28px}
+
+.zentrale{width:min(1000px,100%);padding:20px 22px}
+.zentrale .kopfzeile{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.zentrale h3{font-size:22px}
+.zentrale .unter{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+.zentrale .fusszeile{display:flex;justify-content:flex-end;margin-top:12px;font-size:13px;color:var(--text-3)}
+.modul .klein{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:12.5px;color:var(--text-3)}
+.modul{padding:12px 14px;border-radius:12px;background:rgba(0,0,0,.2);border:1px solid var(--rand)}
+.modul b{font-size:15.5px}
+.modul p{font-size:14px;color:var(--text-2);margin-top:4px;line-height:1.45}
+
+.bereiche{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;max-width:1240px;margin:70px auto 0;position:relative;z-index:1}
+.bereich{padding:18px 18px 16px;min-height:168px;display:flex;flex-direction:column}
+.bereich .symbol{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:rgba(214,184,140,.14);border:1px solid rgba(214,184,140,.4);color:var(--gold-hell)}
+.bereich .symbol svg{width:22px;height:22px}
+.bereich h3{font-size:19px;margin-top:12px;line-height:1.25}
+.bereich p{font-size:14.5px;color:var(--text-2);margin-top:6px;line-height:1.45;flex:1}
+.balken{display:flex;gap:4px;margin-top:14px;height:6px;border-radius:4px;overflow:hidden;background:rgba(0,0,0,.25)}
+.balken span{display:block;height:100%}
+.balken .a{background:linear-gradient(90deg,var(--gold-tief),var(--gold-hell))}
+.balken .b{background:#6b7384}
+.balken .c{background:#d97757}
+.bereich .stand{display:flex;justify-content:space-between;margin-top:8px;font-size:13px;color:var(--text-3)}
+.bereich .stand em{font-style:normal;color:var(--gold-hell);font-weight:600}
+
+.detail{max-width:1240px;margin:34px auto 0;padding:0 24px;display:grid;gap:34px}
+.abschnitt{scroll-margin-top:80px;opacity:0;transform:translateY(40px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.abschnitt.sichtbar{opacity:1;transform:none}
+.abschnitt.markiert .tafel{border-color:var(--gold);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 0 1px rgba(214,184,140,.4),0 30px 70px rgba(0,0,0,.45),0 0 40px rgba(214,184,140,.18)}
+.tafel .symbol{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(214,184,140,.14);border:1px solid rgba(214,184,140,.4);color:var(--gold-hell);margin-bottom:12px}
+.tafel .symbol svg{width:24px;height:24px}
+.tafel{position:relative;border-radius:20px;padding:26px 26px 30px;background:linear-gradient(180deg,rgba(62,70,88,.72),rgba(40,46,60,.72));backdrop-filter:blur(3px);border:1px solid var(--rand-stark);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 30px 70px rgba(0,0,0,.45);transition:border-color .4s,box-shadow .4s}
+.tafel .oben{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.tafel h2{font-size:28px;font-weight:600}
+.tafel .oben p{color:var(--text-2);font-size:16px;margin-top:6px;max-width:760px;line-height:1.5}
+.zu{background:rgba(0,0,0,.25);border:1px solid var(--rand);color:var(--text-2);border-radius:10px;padding:8px 12px;font:600 13.5px Inter,system-ui;cursor:pointer}
+.zu:hover{color:var(--text);border-color:var(--rand-stark)}
+.extra{display:flex;gap:18px;align-items:center;margin-top:18px;padding:14px;border-radius:14px;background:rgba(0,0,0,.22);border:1px solid var(--rand)}
+.extra img{width:220px;flex:0 0 220px;height:auto;border-radius:12px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.5))}
+.extra p{font-size:15px;color:var(--text-2);line-height:1.5}
+.extra b{color:var(--text)}
+
+.kette{position:relative;margin-top:24px;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:20px}
+.kette svg.ketten-strahlen{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:0}
+.ablauf{position:relative;z-index:1;padding:15px 16px 14px;border-radius:14px;border:1px solid var(--rand);
+  background:linear-gradient(180deg,#454c5b,#353b48);box-shadow:inset 0 1px 0 rgba(255,255,255,.17),0 10px 22px rgba(0,0,0,.38);transition:transform .2s,box-shadow .2s,border-color .2s}
+.ablauf:hover{transform:translateY(-4px);border-color:rgba(214,184,140,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 18px 34px rgba(0,0,0,.48),0 0 22px rgba(214,184,140,.14)}
+.ablauf.st-b{background:linear-gradient(180deg,#3d4351,#30353f)}
+.ablauf.st-c{background:linear-gradient(180deg,#3d4351,#30353f);border-style:dashed;border-color:rgba(217,119,87,.6)}
+.ablauf .zeile{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-3)}
+.ablauf .zeile .code{margin-left:auto;padding:2px 6px;border-radius:6px;background:rgba(0,0,0,.28);color:var(--text-3)}
+.ablauf h4{font-size:16.5px;line-height:1.32;margin-top:8px;font-weight:600}
+.ablauf p{font-size:14.5px;color:var(--text-2);line-height:1.5;margin-top:6px}
+.ablauf .ausloeser{margin-top:10px;font-size:13px;color:var(--text-3)}
+.ablauf .ausloeser b{color:var(--text-2);font-weight:600}
+.ablauf .hitl-text{margin-top:10px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.ablauf .hitl-text span.grund{font-size:13.5px;color:var(--text-2);line-height:1.45}
+
+.hinweis{display:inline-block;margin-top:14px;padding:6px 11px;border-radius:9px;background:rgba(0,0,0,.25);border:1px dashed var(--rand-stark);color:var(--text-2);font-size:13.5px}
+.vorschau{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:26px;margin-top:22px;align-items:start}
+.fenster{border-radius:16px;overflow:hidden;border:1px solid var(--rand-stark);background:#1a1f2b;box-shadow:0 24px 50px rgba(0,0,0,.5)}
+.fenster .leiste{display:flex;align-items:center;gap:8px;padding:10px 14px;background:linear-gradient(180deg,#363c4a,#2b303c);border-bottom:1px solid var(--rand)}
+.fenster .leiste i{width:10px;height:10px;border-radius:50%;background:#5b5f66}
+.fenster .leiste span{margin-left:10px;font-size:12.5px;color:var(--text-3)}
+.zv-reiter{display:flex;gap:6px;padding:12px 14px 0;flex-wrap:wrap}
+.zv-reiter b{font:600 13px/1 Inter,system-ui;padding:8px 12px;border-radius:999px;color:var(--text-3);background:rgba(255,255,255,.04);border:1px solid var(--rand)}
+.zv-reiter b.an{color:#2a2014;background:linear-gradient(180deg,var(--gold-hell),var(--gold));border-color:transparent}
+.zv-teil{padding:14px}
+.zv-teil h5{font-size:12.5px;letter-spacing:.4px;text-transform:uppercase;color:var(--text-3);margin-bottom:8px}
+.zv-spalten,.zv-post,.zv-zahlen{display:grid;gap:10px}
+.zv-spalten{grid-template-columns:repeat(3,1fr)}
+.zv-post{grid-template-columns:repeat(4,1fr)}
+.zv-zahlen{grid-template-columns:repeat(4,1fr)}
+.zv-karte{padding:11px 12px;border-radius:11px;border:1px solid var(--rand);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 6px 14px rgba(0,0,0,.35)}
+.zv-karte b{display:block;font-size:14px}
+.zv-karte small{display:block;font-size:12px;color:var(--text-2);margin-top:2px}
+.zv-firma{background:linear-gradient(160deg,#1e3a6c,#0e1e40);border-top:2px solid var(--gold)}
+.zv-server{background:linear-gradient(160deg,#3a3e47,#262b36);border-top:2px solid var(--gold)}
+.zv-privat{background:linear-gradient(160deg,#681e3e,#340e20);border-top:2px solid var(--gold)}
+.zv-neutral{background:linear-gradient(180deg,#404756,#323845)}
+.platz{display:block;height:7px;border-radius:4px;background:rgba(255,255,255,.16);margin-top:7px}
+.platz.k{width:55%}.platz.m{width:75%}.platz.l{width:92%}
+.zv-zahl{font:700 18px/1.2 Inter,system-ui;color:var(--gold-hell);margin-top:6px;letter-spacing:2px}
+.handy{position:relative;width:300px;max-width:100%;margin:0 auto;border-radius:38px;padding:12px;background:linear-gradient(180deg,#434a59,#2b2e32);border:1px solid var(--rand-stark);box-shadow:0 30px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.2)}
+.handy .bild{position:relative;border-radius:28px;overflow:hidden;min-height:540px;padding:44px 12px 16px;background:radial-gradient(120% 70% at 50% 0%,#2a3f6e 0%,#141c30 55%,#0c0f18 100%)}
+.handy .kerbe{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:84px;height:22px;border-radius:12px;background:#0a0b0e}
+.handy .uhr{text-align:center;color:#fff;font:300 52px/1 Inter,system-ui;letter-spacing:-1px}
+.handy .datum{text-align:center;color:rgba(255,255,255,.75);font-size:13px;margin:6px 0 18px}
+.push{position:relative;margin-top:10px;padding:10px 11px;border-radius:16px;background:rgba(58,61,66,.86);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.12);box-shadow:0 8px 18px rgba(0,0,0,.4);animation:reinrutschen .6s cubic-bezier(.2,.8,.2,1) both}
+.push:nth-of-type(2){animation-delay:.25s}.push:nth-of-type(3){animation-delay:.5s}.push:nth-of-type(4){animation-delay:.75s}
+@keyframes reinrutschen{from{opacity:0;transform:translateY(-14px) scale(.97)}to{opacity:1;transform:none}}
+.push .app{display:flex;align-items:center;gap:7px;font-size:11.5px;color:rgba(255,255,255,.7)}
+.push .app img{width:18px;height:18px;border-radius:5px}
+.push .app span{margin-left:auto}
+.push b{display:block;color:#fff;font-size:13.5px;margin-top:5px}
+.push p{color:rgba(255,255,255,.82);font-size:12.5px;line-height:1.4;margin-top:2px}
+.push .knoepfe{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.push .knoepfe span{text-align:center;padding:7px 0;border-radius:10px;font:600 12.5px Inter,system-ui;color:#fff;background:rgba(255,255,255,.12)}
+.push .knoepfe span.ja{color:#2a2014;background:linear-gradient(180deg,var(--gold-hell),var(--gold))}
+.vorschau .text{margin-top:14px;font-size:14px;color:var(--text-2);line-height:1.5;text-align:center}
+.modul,.zv-karte,.zahl,.extra{transition:transform .22s cubic-bezier(.2,.7,.2,1),box-shadow .22s,border-color .22s}
+.modul:hover,.zv-karte:hover,.zahl:hover,.extra:hover{transform:translateY(-4px);border-color:rgba(214,184,140,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 14px 26px rgba(0,0,0,.42),0 0 20px rgba(214,184,140,.14)}
+.modul{background:linear-gradient(180deg,#404756,#323845);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 6px 14px rgba(0,0,0,.3)}
+@media (prefers-reduced-motion:reduce){.modul,.zv-karte,.zahl,.extra{transition:none}}
+footer{max-width:1240px;margin:70px auto 0;padding:26px 24px 50px;color:var(--text-3);font-size:14px;border-top:1px solid var(--rand);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media (max-width:1060px){.bereiche{grid-template-columns:repeat(2,minmax(0,1fr))}.zentrale .unter{grid-template-columns:repeat(2,1fr)}.vorschau{grid-template-columns:1fr}}
+@media (max-width:620px){.zentrale .unter{grid-template-columns:1fr}.zv-spalten,.zv-post,.zv-zahlen{grid-template-columns:1fr}}
+@media (max-width:620px){.bereiche{grid-template-columns:1fr}.titel p{font-size:16px}}
+@media (prefers-reduced-motion:reduce){.strahl,.runter{animation:none}.knoten,.ablauf,.abschnitt{transition:none}.abschnitt{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="farbgrund" aria-hidden="true"></div>
+<div class="kulisse" aria-hidden="true"></div>
+<div class="kulisse-marke" aria-hidden="true"></div>
+<header>
+  <div class="wrap">
+    <div class="marke"><img src="bilder/repocity-emblem-gerade-256w.webp" alt=""><span>RepoCity</span></div>
+    <div class="sprache" role="group" aria-label="Sprache">
+      <button data-lang="de" class="an">Deutsch</button><button data-lang="en">English</button>
+    </div>
+  </div>
+</header>
+
+<section class="kopf">
+  <div class="logo-buehne" id="logoBuehne">
+    <img id="logoBild" src="bilder/repocity-marke-3d-gold-auf-blau-1600w.webp" alt="RepoCity – AI for Everyone">
+    <a class="runter" href="#start" aria-label="Weiter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></a>
+  </div>
+</section>
+
+<section class="titel wrap" id="start">
+  <h1 data-t="h1"></h1>
+  <p data-t="lead"></p>
+  <div class="zahlen" id="zahlen"></div>
+  <div class="legende" id="legende"></div>
+</section>
+
+<section class="org" id="org">
+  <svg class="strahlen" id="strahlen" aria-hidden="true"></svg>
+  <div class="ebene"><div class="knoten chef" id="kn-chef" tabindex="-1"></div></div>
+  <div class="ebene"><div class="knoten zentrale" id="kn-zentrale" role="button" tabindex="0"></div></div>
+  <div class="bereiche" id="bereiche"></div>
+</section>
+
+<section class="detail" id="detail"></section>
+
+<footer>
+  <span data-t="fuss1"></span>
+  <span data-t="fuss2"></span>
+</footer>
+
+<script>
+const ICON={
+ person:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>',
+ hand:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3.2"/><path d="M5.5 20c.6-3.6 3.2-5.6 6.5-5.6s5.9 2 6.5 5.6"/><path d="m15.5 11.5 1.6 1.6 3.4-3.6"/></svg>',
+ vertrieb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>',
+ leistung:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/><path d="M8 11h6M11 8v6"/></svg>',
+ marketing:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h3l6 5V5L7 10H4a1 1 0 0 0-1 1z"/><path d="M17 8a5 5 0 0 1 0 8"/></svg>',
+ kunde:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 14h4"/></svg>',
+ finanzen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="13" rx="2.5"/><path d="M2.5 10h19M7 15h3"/></svg>',
+ post:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>',
+ betrieb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 7h.01M7 17h.01"/></svg>',
+ recht:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>'
+};
+
+const T={
+de:{h1:'So läuft RepoCity – automatisch, mit Freigaben dort, wo es zählt',
+ lead:'Jeder Bereich der Firma mit den Abläufen, die heute tatsächlich auf dem eigenen Server laufen. Goldene Strahlen zeigen, was gerade im Betrieb ist. Das Zeichen „Human-in-the-loop“ markiert jede Stelle, an der ein Mensch entscheidet.',
+ z_a:'Abläufe laufen automatisch', z_b:'gebaut, noch nicht eingeschaltet', z_c:'fehlen noch, werden umgesetzt', z_h:'Freigaben durch einen Menschen',
+ l_a:'läuft automatisch', l_b:'gebaut, noch nicht eingeschaltet', l_c:'fehlt noch – wird umgesetzt', l_h:'Human-in-the-loop: ein Mensch entscheidet',
+ hitl:'Human-in-the-loop', ausloeser:'Auslöser', mehr:'Abläufe ansehen', zu:'Nach oben', aufbau:'Aufbau ansehen',
+ st_a:'läuft', st_b:'gebaut', st_c:'fehlt',
+ laeuft:'laufen', von:'von',
+ fuss1:'Stand: 15.12.2026 · erfasst direkt aus dem Server',
+ fuss2:'RepoCity – AI for Everyone'},
+en:{h1:'How RepoCity runs – automatically, with approvals where they matter',
+ lead:'Every part of the company with the processes that actually run on its own server today. Golden beams show what is live. The “Human-in-the-loop” badge marks every point where a person decides.',
+ z_a:'processes run automatically', z_b:'built, not switched on yet', z_c:'still missing, being built', z_h:'approvals by a human',
+ l_a:'runs automatically', l_b:'built, not switched on yet', l_c:'still missing – being built', l_h:'Human-in-the-loop: a person decides',
+ hitl:'Human-in-the-loop', ausloeser:'Trigger', mehr:'View processes', zu:'Back to top', aufbau:'View layout',
+ st_a:'live', st_b:'built', st_c:'missing',
+ laeuft:'live', von:'of',
+ fuss1:'As of 15 Dec 2026 · taken directly from the server',
+ fuss2:'RepoCity – AI for Everyone'}
+};
+
+const CHEF={de:{rolle:'Geschäftsführung',name:'Daniel Hütte',text:'Entscheidet an jeder markierten Stelle – alles andere läuft von selbst.'},
+ en:{rolle:'Management',name:'Daniel Hütte',text:'Decides at every marked point – everything else runs by itself.'}};
+
+const ZENTRALE={de:{titel:'Steuerungszentrale',unter:'Hier laufen alle Meldungen zusammen',
+ module:[['Dashboard','Firmendashboard mit dem Überblick über Firma, Server und Privat. Meldet jedes Ereignis aufs Handy, mit Knöpfen zum Freigeben oder Ablehnen.','a'],
+ ['Mia','Sprachassistentin: Kalender, Erinnerungen, Mail-Überblick und Nachrichten auf Zuruf.','a'],
+ ['Telefonassistentin','Nimmt Anrufe an, gibt sich als KI zu erkennen, legt Anrufer in der Kundenverwaltung an und meldet das Anliegen.','b'],
+ ['Kommandozentrale','Steuert die Programmierarbeit auf dem Server, auch von unterwegs.','a']]},
+ en:{titel:'Control centre',unter:'Every notification comes together here',
+ module:[['Dashboard','Company dashboard with the overview of company, server and private. Pushes every event to the phone, with buttons to approve or reject.','a'],
+ ['Mia','Voice assistant: calendar, reminders, mail overview and news on request.','a'],
+ ['Phone assistant','Answers calls, says it is an AI, creates callers in the CRM and reports their request.','b'],
+ ['Command centre','Steers the development work on the server, also on the go.','a']]}};
+
+const VORSCHAU={
+de:{titel:'Steuerungszentrale',text:'Alle Meldungen der Firma laufen hier zusammen. Am Rechner als Dashboard, unterwegs als Push-Nachricht mit Knöpfen.',
+ hinweis:'Beispielansicht mit Platzhaltern – zeigt den Aufbau, keine echten Daten.',
+ reiter:['Dashboard','Kommandozentrale','Firma','Server','Privat'],
+ ueberblick:'Überblick', firma:['Firma','Kunden, Angebote, Webseite'], server:['Server','Dienste, Abläufe, Sicherung'], privat:['Privat','eigene Programme und Seiten'],
+ post:'Postfächer', postfach:['kontakt@','service@','datenschutz@','noreply@'], wartend:'wartende Mails',
+ zahlen:'Geschäftszahlen', zahl:['Zahlungseingang','Offene Rechnungen','Verkaufschancen','KI-Kosten'],
+ handytext:'Push-Nachrichten: Freigaben direkt vom Sperrbildschirm',
+ pushes:[['Mahnung wartet auf Freigabe','Eine überfällige Rechnung ist bereit für die Erinnerung.',['Freigeben','Ablehnen']],
+  ['Audit-Bericht fertig','Der Sichtbarkeits-Bericht wartet auf deine Prüfung.',['Freigeben','Ansehen']],
+  ['Neue Anfrage','Über das Kontaktformular der Webseite.',null],
+  ['Server','Alle Dienste laufen.',null]],
+ jetzt:'jetzt', vor:'vor 4 Min.', datum:'Dienstag, 15. Dezember'},
+en:{titel:'Control centre',text:'Every company notification comes together here. As a dashboard at the desk, as a push notification with buttons on the go.',
+ hinweis:'Sample view with placeholders – shows the layout, no real data.',
+ reiter:['Dashboard','Command centre','Company','Server','Private'],
+ ueberblick:'Overview', firma:['Company','Customers, quotes, website'], server:['Server','Services, processes, backup'], privat:['Private','own apps and sites'],
+ post:'Mailboxes', postfach:['kontakt@','service@','datenschutz@','noreply@'], wartend:'waiting mails',
+ zahlen:'Business figures', zahl:['Incoming payments','Open invoices','Sales opportunities','AI costs'],
+ handytext:'Push notifications: approvals right from the lock screen',
+ pushes:[['Dunning letter awaits approval','An overdue invoice is ready for its reminder.',['Approve','Reject']],
+  ['Audit report ready','The visibility report is waiting for your review.',['Approve','View']],
+  ['New enquiry','Via the website contact form.',null],
+  ['Server','All services running.',null]],
+ jetzt:'now', vor:'4 min ago', datum:'Tuesday, 15 December'}};
+
+const BEREICHE=[
+{id:'vertrieb',icon:'vertrieb',
+ de:{name:'Vertrieb & Anfragen',kurz:'Von Anruf, Formular oder Mail über das Angebot bis zur Annahme.'},
+ en:{name:'Sales & enquiries',kurz:'From call, form or mail to quote to acceptance.'},
+ ablaeufe:[
+ {s:'b',code:'TEL',de:['Telefonassistentin','Nimmt Anrufe an, legt Anrufer als Kunden an und notiert das Anliegen.','Anruf auf der Geschäftsnummer'],en:['Phone assistant','Answers calls, creates callers as customers and notes their request.','Call to the business number']},
+ {s:'a',code:'CRM',de:['Anfrage über die Webseite','Das Kontaktformular legt den Interessenten mit Anliegen direkt in der Kundenverwaltung an.','Kontaktformular'],en:['Enquiry via the website','The contact form creates the prospect with their request directly in the CRM.','Contact form']},
+ {s:'a',code:'CRM',de:['Audit-Anfrage mit Terminvorschlag','Wer ein Sichtbarkeits-Audit anfragt, bekommt freie Termine vorgeschlagen.','Formular auf der Webseite','Bestätigt den Termin oder schlägt neue Zeiten vor – per Knopf im Dashboard.'],en:['Audit request with appointment proposal','Anyone requesting a visibility audit gets free slots proposed.','Website form','Confirms the slot or proposes new times – one tap in the dashboard.']},
+ {s:'a',code:'Z07',de:['Offene Audit-Anfragen nachfassen','Erinnert an Anfragen, die noch auf einen Termin warten.','stündlich'],en:['Follow up open audit requests','Reminds about requests still waiting for an appointment.','hourly']},
+ {s:'a',code:'CRM',de:['Angebot erstellen und senden','Angebote entstehen aus dem Leistungskatalog mit allen Positionen und Summen.','aus der Anfrage','Prüft das Angebot und gibt den Versand frei.'],en:['Create and send quote','Quotes are built from the service catalogue with all items and totals.','from the enquiry','Checks the quote and releases it for sending.']},
+ {s:'a',code:'CRM',de:['Nachfass-Mails zu offenen Angeboten','Fragt freundlich nach, wenn ein Angebot unbeantwortet bleibt.','täglich'],en:['Follow-up mails on open quotes','Politely follows up when a quote stays unanswered.','daily']},
+ {s:'a',code:'CRM',de:['Angebot online annehmen','Der Kunde nimmt das Angebot im Kundenbereich an; Auftrag und Vertrag entstehen daraus.','Kundenbereich','Der Kunde entscheidet über die Annahme.'],en:['Accept quote online','The customer accepts in the customer area; order and contract follow.','Customer area','The customer decides on acceptance.']},
+ {s:'a',code:'CRM',de:['Abgelaufene Angebote schließen','Angebote nach Ablauf der Frist werden automatisch geschlossen.','täglich'],en:['Close expired quotes','Quotes past their deadline are closed automatically.','daily']},
+ {s:'a',code:'Z09',de:['Kundensuche aufräumen','Alte Suchergebnisse der Kundensuche werden entfernt.','stündlich'],en:['Clean up prospect search','Old prospect search results are removed.','hourly']},
+ {s:'b',code:'A01',de:['Kundensuche: Betriebe finden','Findet passende Betriebe und übernimmt sie als Interessenten.','auf Abruf','Wählt aus, wer angesprochen wird.'],en:['Prospect search: find businesses','Finds suitable businesses and adds them as prospects.','on demand','Chooses who gets contacted.']}
+ ]},
+{id:'leistungen',icon:'leistung',
+ de:{name:'Leistungen',kurz:'Sichtbarkeits-Audits, RepoCity Scan, Belegerfassung, Webprojekte, Beratung und Schulung.'},
+ en:{name:'Services',kurz:'Visibility audits, RepoCity Scan, receipt capture, web projects, consulting and training.'},
+ extra:true,
+ ablaeufe:[
+ {s:'a',code:'RA',de:['RadarAuditor: Sichtbarkeits-Audit','Prüft die Sichtbarkeit eines Betriebs in Suchmaschinen und KI-Assistenten mit 70 Prüfungen.','Auftrag oder Monatsprüfung'],en:['RadarAuditor: visibility audit','Checks a business’s visibility in search engines and AI assistants with 70 checks.','Order or monthly check']},
+ {s:'a',code:'N64',de:['Audits überwachen','Meldet Prüfungen, die hängen oder auffällig lange laufen.','alle 15 Minuten'],en:['Monitor audits','Reports checks that stall or run unusually long.','every 15 minutes']},
+ {s:'a',code:'N65',de:['Audit-Lücken erklären und vorlegen','Die KI erklärt jede Lücke im Bericht verständlich und legt ihn zur Freigabe vor.','alle 15 Minuten','Gibt den Bericht frei, bevor er zum Kunden geht.'],en:['Explain audit gaps and submit','AI explains every gap in the report in plain words and submits it for approval.','every 15 minutes','Approves the report before it goes to the customer.']},
+ {s:'a',code:'N66',de:['Monatsprüfungen anstoßen','Startet die monatliche Prüfung für alle Abo-Kunden.','täglich'],en:['Start monthly checks','Starts the monthly check for all subscription customers.','daily']},
+ {s:'a',code:'SCAN',de:['RepoCity Scan','Die Scanner-App macht aus Belegen saubere PDFs – direkt auf dem Handy.','App'],en:['RepoCity Scan','The scanner app turns receipts into clean PDFs – right on the phone.','App']},
+ {s:'a',code:'BELEG',de:['Belegerfassung','Liest Rechnungen aus, prüft Beträge und übergibt sie an die Buchhaltung.','Upload oder Stapel'],en:['Receipt capture','Reads invoices, checks amounts and passes them to accounting.','Upload or batch']},
+ {s:'b',code:'L04',de:['Webseite bauen und pflegen','Kundenwebseiten entstehen und werden laufend aktuell gehalten.','Auftrag','Nimmt die Webseite vor dem Livegang ab.'],en:['Build and maintain websites','Customer websites are built and kept up to date.','Order','Signs off the website before go-live.']},
+ {s:'b',code:'L06',de:['KI-Assistent bauen und betreiben','Ein KI-Assistent beantwortet Fragen auf der Kundenwebseite.','Auftrag'],en:['Build and run AI assistant','An AI assistant answers questions on the customer website.','Order']},
+ {s:'b',code:'L08',de:['Bewertungen beantworten','Antwortentwürfe auf Google-Bewertungen, mit Auswertung.','neue Bewertung','Gibt jede Antwort frei.'],en:['Reply to reviews','Draft replies to Google reviews, with analysis.','new review','Approves every reply.']},
+ {s:'c',code:'L01',de:['Beratung und Schulung buchen','Termin, Teilnehmer und Unterlagen vorab – vom gebuchten Termin bis zur Vorbereitung.','Buchung'],en:['Book consulting and training','Date, participants and materials in advance – from booking to preparation.','Booking']},
+ {s:'c',code:'L02',de:['Nach der Schulung','Teilnahmebescheinigung und Rückmeldung der Teilnehmer.','Schulung beendet'],en:['After the training','Certificate of attendance and participant feedback.','Training finished']},
+ {s:'c',code:'L03',de:['Google-Unternehmensprofil einrichten','Profil anlegen, befüllen und bestätigen lassen.','Auftrag','Der Kunde bestätigt das Profil bei Google.'],en:['Set up Google Business Profile','Create, fill in and verify the profile.','Order','The customer verifies the profile with Google.']}
+ ]},
+{id:'marketing',icon:'marketing',
+ de:{name:'Marketing',kurz:'Bewertungen sammeln, Beiträge planen und veröffentlichen.'},
+ en:{name:'Marketing',kurz:'Collect reviews, plan and publish posts.'},
+ ablaeufe:[
+ {s:'a',code:'CRM',de:['Bewertungsanfragen','Bittet zufriedene Kunden nach Abschluss um eine Bewertung.','täglich'],en:['Review requests','Asks satisfied customers for a review after completion.','daily']},
+ {s:'a',code:'WEB',de:['Webseite repocity.io','Die Firmenwebseite mit Leistungen, Preisen und Anfrageformular.','immer online'],en:['Website repocity.io','The company website with services, prices and enquiry form.','always online']},
+ {s:'b',code:'M04',de:['Kampagnen und Beiträge','Beiträge planen, zur Freigabe vorlegen und veröffentlichen.','Redaktionsplan','Gibt jeden Beitrag frei.'],en:['Campaigns and posts','Plan posts, submit for approval and publish.','Content plan','Approves every post.']},
+ {s:'b',code:'L09',de:['Social-Media-Beiträge','Erstellt Beiträge für die Kanäle der Kunden.','Redaktionsplan','Der Kunde gibt die Beiträge frei.'],en:['Social media posts','Creates posts for the customers’ channels.','Content plan','The customer approves the posts.']},
+ {s:'b',code:'L10',de:['Newsletter für Kunden','Versendet den Newsletter an die Kunden eines Betriebs.','Zeitplan'],en:['Customer newsletter','Sends the newsletter to a business’s customers.','Schedule']},
+ {s:'b',code:'L12',de:['KI-Videos erstellen','Kurze Werbevideos mit KI für Kunden.','Auftrag'],en:['Create AI videos','Short promotional videos made with AI for customers.','Order']},
+ {s:'c',code:'M06',de:['Online-Werbung einrichten','Werbekonten bei Google, Facebook oder Instagram anlegen und die erste Kampagne aufsetzen.','Auftrag','Der Kunde gibt Budget und Anzeigen frei.'],en:['Set up online ads','Create ad accounts on Google, Facebook or Instagram and set up the first campaign.','Order','The customer approves budget and ads.']},
+ {s:'c',code:'M07',de:['Online-Werbung betreuen','Kampagnen laufend anpassen, mit Monatsbericht an den Kunden.','monatlich'],en:['Manage online ads','Adjust campaigns continuously, with a monthly report to the customer.','monthly']}
+ ]},
+{id:'kunden',icon:'kunde',
+ de:{name:'Kundenbereich & Service',kurz:'Alles für den Kunden an einem Ort – mit Erinnerungen und Freigaben.'},
+ en:{name:'Customer area & service',kurz:'Everything for the customer in one place – with reminders and approvals.'},
+ ablaeufe:[
+ {s:'a',code:'PORTAL',de:['Kundenbereich','Angebote, Verträge, Rechnungen und Dokumente jederzeit einsehen.','Anmeldung des Kunden'],en:['Customer area','View quotes, contracts, invoices and documents at any time.','Customer login']},
+ {s:'a',code:'PORTAL',de:['Beiträge vom Kunden freigeben lassen','Der Kunde sieht geplante Beiträge und gibt sie frei oder stoppt sie.','neuer Beitrag','Der Kunde entscheidet über jeden Beitrag.'],en:['Customer approves posts','The customer sees planned posts and approves or stops them.','new post','The customer decides on every post.']},
+ {s:'a',code:'Z04',de:['Termin-Erinnerungen an Kunden','Erinnert Kunden rechtzeitig an vereinbarte Termine.','täglich'],en:['Appointment reminders to customers','Reminds customers of agreed appointments in time.','daily']},
+ {s:'b',code:'S03',de:['Monatsbericht an Abo-Kunden','Fasst die Ergebnisse des Monats für jeden Abo-Kunden zusammen.','monatlich'],en:['Monthly report to subscribers','Summarises the month’s results for every subscriber.','monthly']},
+ {s:'b',code:'S01',de:['Tickets anlegen und schließen','Kundenanliegen werden als Ticket verfolgt, bis sie erledigt sind.','Anliegen des Kunden'],en:['Create and close tickets','Customer requests are tracked as tickets until resolved.','Customer request']},
+ {s:'c',code:'K01',de:['Begrüßung nach dem Auftrag','Willkommensmail, Zugang zum Kundenbereich und Anforderung der nötigen Unterlagen.','Auftrag angenommen'],en:['Welcome after the order','Welcome mail, access to the customer area and request for the documents needed.','Order accepted']},
+ {s:'c',code:'K02',de:['Kündigung und Herausgabe','Bestätigt die Kündigung und übergibt Webseite und Daten binnen 10 Werktagen, mit Fristüberwachung.','Kündigung des Kunden','Bestätigt die Übergabe.'],en:['Cancellation and handover','Confirms the cancellation and hands over website and data within 10 working days, with deadline tracking.','Customer cancels','Confirms the handover.']}
+ ]},
+{id:'finanzen',icon:'finanzen',
+ de:{name:'Finanzen',kurz:'Rechnungen, Zahlungen, Mahnungen und Kosten.'},
+ en:{name:'Finance',kurz:'Invoices, payments, reminders and costs.'},
+ ablaeufe:[
+ {s:'a',code:'CRM',de:['Rechnung aus dem Auftrag','Die Rechnung entsteht aus dem Auftrag und geht als PDF über den Postausgang.','Auftrag erledigt','Schließt die Rechnung ab, bevor sie versendet wird.'],en:['Invoice from the order','The invoice is created from the order and sent as PDF via the outbox.','Order completed','Finalises the invoice before it is sent.']},
+ {s:'a',code:'CRM',de:['Abo-Rechnungen','Erstellt die monatlichen Rechnungen für alle Abos.','täglich'],en:['Subscription invoices','Creates the monthly invoices for all subscriptions.','daily']},
+ {s:'a',code:'CRM',de:['Zahlungseingang zuordnen','Liest den Kontoauszug ein und ordnet Zahlungen den Rechnungen zu.','Kontoauszug','Bestätigt Zuordnungen, die nicht eindeutig sind.'],en:['Match incoming payments','Imports the bank statement and matches payments to invoices.','Bank statement','Confirms matches that are not clear-cut.']},
+ {s:'a',code:'CRM',de:['Mahnwesen','Erkennt überfällige Rechnungen und bereitet Erinnerung oder Mahnung vor.','täglich','Gibt jede Mahnung frei, bevor sie rausgeht.'],en:['Dunning','Detects overdue invoices and prepares a reminder or dunning letter.','daily','Approves every dunning letter before it goes out.']},
+ {s:'a',code:'Z08',de:['Belege nachtragen','Erinnert an Ausgaben, zu denen noch der Beleg fehlt.','stündlich'],en:['Add missing receipts','Reminds about expenses that still lack a receipt.','hourly']},
+ {s:'a',code:'N62',de:['Kosten im Blick','Berichtet die Kosten für KI-Modelle und meldet Ausreißer.','täglich'],en:['Costs in view','Reports AI model costs and flags outliers.','daily']},
+ {s:'a',code:'N61',de:['Monatsrückblick','Umsatz, Kosten und offene Punkte des Monats als Bericht.','monatlich'],en:['Monthly review','Revenue, costs and open items of the month as a report.','monthly']},
+ {s:'b',code:'F05',de:['Umsatzsteuer-Voranmeldung vorbereiten','Stellt die Zahlen für die Voranmeldung zusammen.','monatlich','Prüft die Zahlen vor der Abgabe.'],en:['Prepare VAT return','Compiles the figures for the advance VAT return.','monthly','Checks the figures before filing.']},
+ {s:'b',code:'F06',de:['Jahresabschluss vorbereiten','Bereitet alle Unterlagen für den Jahresabschluss vor.','jährlich'],en:['Prepare annual accounts','Prepares all documents for the annual accounts.','yearly']}
+ ]},
+{id:'post',icon:'post',
+ de:{name:'Postfach & Kommunikation',kurz:'Mails abholen, mit KI einordnen, versenden und berichten.'},
+ en:{name:'Inbox & communication',kurz:'Fetch mail, sort it with AI, send and report.'},
+ ablaeufe:[
+ {s:'a',code:'N51',de:['Postfach abrufen','Holt neue Mails aus dem Geschäftspostfach.','stündlich'],en:['Fetch inbox','Fetches new mail from the business inbox.','hourly']},
+ {s:'a',code:'N52',de:['Mails mit KI einordnen','Die KI ordnet jede Mail einem Kunden und Anliegen zu.','stündlich'],en:['Sort mail with AI','AI assigns every mail to a customer and topic.','hourly']},
+ {s:'a',code:'CRM',de:['Unklare Mails prüfen','Mails, die die KI nicht sicher zuordnen kann, landen in der Prüfliste.','nach dem Einordnen','Entscheidet, wohin die Mail gehört.'],en:['Review unclear mail','Mails the AI cannot assign with confidence go to the review list.','after sorting','Decides where the mail belongs.']},
+ {s:'a',code:'N50',de:['Postausgang','Versendet fällige Mails und Rechnungen und legt sie beim Kunden ab.','täglich'],en:['Outbox','Sends due mails and invoices and files them with the customer.','daily']},
+ {s:'a',code:'Z01',de:['Morgenüberblick','Termine, Aufgaben und Offenes des Tages um 7 Uhr.','täglich 7 Uhr'],en:['Morning briefing','Appointments, tasks and open items of the day at 7 am.','daily 7 am']},
+ {s:'a',code:'Z05',de:['Termin-Erinnerungen an Daniel','Erinnert vor jedem Termin.','alle 5 Minuten'],en:['Appointment reminders to Daniel','Reminds before every appointment.','every 5 minutes']}
+ ]},
+{id:'betrieb',icon:'betrieb',
+ de:{name:'Betrieb & IT',kurz:'Der Server prüft und pflegt sich selbst.'},
+ en:{name:'Operations & IT',kurz:'The server checks and maintains itself.'},
+ ablaeufe:[
+ {s:'a',code:'Z03',de:['Tägliche Routine','Mahnungen, Abo-Rechnungen, Nachfassen und Bewertungsanfragen in einem Lauf.','täglich 6 Uhr'],en:['Daily routine','Dunning, subscription invoices, follow-ups and review requests in one run.','daily 6 am']},
+ {s:'a',code:'Z02',de:['Zustand prüfen','Prüft, ob alle Dienste laufen, und meldet Störungen.','stündlich'],en:['Health check','Checks that all services run and reports outages.','hourly']},
+ {s:'a',code:'N63',de:['Programme aktuell halten','Meldet verfügbare Aktualisierungen der Programme.','täglich'],en:['Keep software up to date','Reports available software updates.','daily']},
+ {s:'a',code:'N90',de:['Fehler-Ablauf','Jeder Fehler eines Ablaufs wird festgehalten und sofort gemeldet.','bei jedem Fehler'],en:['Error handler','Every process error is logged and reported at once.','on every error']},
+ {s:'a',code:'N60',de:['Verträge und Fristen','Meldet Kündigungsfristen und Verlängerungen rechtzeitig.','täglich'],en:['Contracts and deadlines','Reports notice periods and renewals in time.','daily']},
+ {s:'a',code:'Z06',de:['Assistent aufräumen','Entfernt erledigte Anfragen an den Assistenten.','täglich'],en:['Clean up assistant','Removes completed assistant requests.','daily']},
+ {s:'b',code:'I02',de:['Zugänge mit Ablaufdatum','Warnt, bevor Schlüssel und Zugänge ablaufen.','täglich'],en:['Expiring credentials','Warns before keys and credentials expire.','daily']},
+ {s:'c',code:'B07',de:['Kundenabläufe überwachen','Prüft die Abläufe, die RepoCity für Kunden betreibt, und meldet Störungen.','stündlich'],en:['Monitor customer processes','Checks the processes RepoCity runs for customers and reports failures.','hourly']}
+ ]},
+{id:'recht',icon:'recht',
+ de:{name:'Datenschutz & Recht',kurz:'Auskunft, Löschung und aktuelle Rechtstexte.'},
+ en:{name:'Data protection & legal',kurz:'Access requests, deletion and current legal texts.'},
+ ablaeufe:[
+ {s:'b',code:'D01',de:['Auskunftsanfrage','Stellt alle gespeicherten Daten einer Person zusammen.','Anfrage der Person','Prüft die Auskunft vor dem Versand.'],en:['Access request','Compiles all stored data about a person.','Request by the person','Checks the response before sending.']},
+ {s:'b',code:'D02',de:['Löschanfrage','Löscht die Daten einer Person nachvollziehbar.','Anfrage der Person','Bestätigt die Löschung.'],en:['Deletion request','Deletes a person’s data in a traceable way.','Request by the person','Confirms the deletion.']},
+ {s:'b',code:'D03',de:['Löschfristen','Löscht Daten automatisch nach Ablauf der Frist.','täglich'],en:['Retention periods','Deletes data automatically once the period ends.','daily']},
+ {s:'b',code:'R01',de:['Rechtstexte aktuell halten','Prüft Impressum, Datenschutz und AGB auf Änderungen.','monatlich','Gibt Änderungen frei.'],en:['Keep legal texts current','Checks imprint, privacy policy and terms for changes.','monthly','Approves changes.']}
+ ]}
+];
+
+let L='de', offen=null;
+const $=s=>document.querySelector(s);
+const hitlBadge=()=>`<span class="hitl">${ICON.hand}${T[L].hitl}</span>`;
+
+function zaehle(){
+  let a=0,b=0,c=0,h=0;
+  BEREICHE.forEach(B=>B.ablaeufe.forEach(x=>{if(x.s==='a')a++;if(x.s==='b')b++;if(x.s==='c')c++;if(x[L][3])h++;}));
+  return {a,b,c,h};
+}
+function render(){
+  document.documentElement.lang=L;
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T[L][e.dataset.t]);
+  const z=zaehle();
+  $('#zahlen').innerHTML=`<div class="zahl"><b>${z.a}</b><span>${T[L].z_a}</span></div><div class="zahl"><b>${z.b}</b><span>${T[L].z_b}</span></div><div class="zahl"><b>${z.c}</b><span>${T[L].z_c}</span></div><div class="zahl"><b>${z.h}</b><span>${T[L].z_h}</span></div>`;
+  $('#legende').innerHTML=`<span><i class="punkt p-a"></i>${T[L].l_a}</span><span><i class="punkt p-b"></i>${T[L].l_b}</span><span><i class="punkt p-c"></i>${T[L].l_c}</span><span>${hitlBadge()}&nbsp; ${T[L].l_h.split(':')[1]||''}</span>`;
+  const c=CHEF[L];
+  $('#kn-chef').innerHTML=`<div class="avatar">${ICON.person}</div><div><div class="rolle">${c.rolle}</div><h3>${c.name}</h3><p>${c.text}</p></div>`;
+  const zt=ZENTRALE[L];
+  const kz=$('#kn-zentrale');
+  kz.innerHTML=`<div class="kopfzeile"><div><h3>${zt.titel}</h3><p style="color:var(--text-2);font-size:14.5px;margin-top:3px">${zt.unter}</p></div>${hitlBadge()}</div><div class="unter">${zt.module.map(m=>`<div class="modul"><b>${m[0]}</b><p>${m[1]}</p><span class="klein"><i class="punkt p-${m[2]}"></i>${T[L]['st_'+m[2]]}</span></div>`).join('')}</div><div class="fusszeile">${T[L].aufbau} →</div>`;
+  kz.onclick=()=>oeffne('zentrale');
+  kz.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();oeffne('zentrale');}};
+  $('#bereiche').innerHTML=BEREICHE.map(B=>{
+    const n=B.ablaeufe.length, a=B.ablaeufe.filter(x=>x.s==='a').length, b=B.ablaeufe.filter(x=>x.s==='b').length, c2=n-a-b;
+    return `<button class="knoten bereich" data-id="${B.id}">
+      <div class="symbol">${ICON[B.icon]}</div><h3>${B[L].name}</h3><p>${B[L].kurz}</p>
+      <div class="balken">${a?`<span class="a" style="flex:${a}"></span>`:''}${b?`<span class="b" style="flex:${b}"></span>`:''}${c2?`<span class="c" style="flex:${c2}"></span>`:''}</div>
+      <div class="stand"><span><em>${a}</em> ${T[L].von} ${n} ${T[L].laeuft}</span><span>${T[L].mehr} →</span></div></button>`;}).join('');
+  document.querySelectorAll('.bereich').forEach(k=>k.onclick=()=>oeffne(k.dataset.id));
+  zeigeDetail();
+  requestAnimationFrame(zeichneStrahlen);
+}
+function oeffne(id){
+  offen=id; markiere();
+  const ziel=$('#abschnitt-'+id); ziel.classList.add('sichtbar'); ziel.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function markiere(){
+  document.querySelectorAll('.abschnitt').forEach(e=>e.classList.toggle('markiert',e.id==='abschnitt-'+offen));
+  document.querySelectorAll('.bereich').forEach(k=>{k.classList.toggle('offen',k.dataset.id===offen);k.setAttribute('aria-expanded',k.dataset.id===offen);});
+  $('#kn-zentrale').classList.toggle('offen',offen==='zentrale');
+}
+const nachOben=()=>`<button class="zu" data-oben>${T[L].zu}</button>`;
+function zeigeDetail(){
+  const d=$('#detail');
+  d.innerHTML=zentraleTafel()+BEREICHE.map(bereichTafel).join('');
+  d.querySelectorAll('[data-oben]').forEach(k=>k.onclick=()=>$('#org').scrollIntoView({behavior:'smooth'}));
+  einblenden();
+}
+function bereichTafel(B){
+  const extra=B.extra?`<div class="extra"><img src="bilder/repocity-scan-logo-gold2-640w.webp" alt="RepoCity Scan"><p><b>RepoCity Scan</b> – ${L==='de'?'die Scanner-App für Belege. Aus dem Foto wird ein sauberes PDF, das direkt in die Belegerfassung geht.':'the scanner app for receipts. A photo becomes a clean PDF that goes straight into receipt capture.'}</p></div>`:'';
+  return `<section class="abschnitt" id="abschnitt-${B.id}"><div class="tafel"><div class="oben"><div><div class="symbol">${ICON[B.icon]}</div><h2>${B[L].name}</h2><p>${B[L].kurz}</p></div>${nachOben()}</div>${extra}
+   <div class="kette"><svg class="ketten-strahlen" aria-hidden="true"></svg>
+   ${B.ablaeufe.map(x=>{const t=x[L];return `<article class="ablauf st-${x.s}" data-s="${x.s}">
+     <div class="zeile"><i class="punkt p-${x.s}"></i>${T[L]['st_'+x.s]}<span class="code mono">${x.code}</span></div>
+     <h4>${t[0]}</h4><p>${t[1]}</p>
+     <div class="ausloeser"><b>${T[L].ausloeser}:</b> ${t[2]}</div>
+     ${t[3]?`<div class="hitl-text">${hitlBadge()}<span class="grund">${t[3]}</span></div>`:''}
+   </article>`}).join('')}</div></div></section>`;
+}
+function zentraleTafel(){
+  const v=VORSCHAU[L], pl=(...w)=>w.map(x=>`<span class="platz ${x}"></span>`).join('');
+  const handy=`<div class="handy"><div class="bild"><div class="kerbe"></div><div class="uhr">9:41</div><div class="datum">${v.datum}</div>
+    ${v.pushes.map((p,i)=>`<div class="push"><div class="app"><img src="bilder/repocity-emblem-gerade-256w.webp" alt="">RepoCity Zentrale<span>${i<2?v.jetzt:v.vor}</span></div><b>${p[0]}</b><p>${p[1]}</p>${p[2]?`<div class="knoepfe"><span class="ja">${p[2][0]}</span><span>${p[2][1]}</span></div>`:''}</div>`).join('')}
+  </div></div><p class="text">${v.handytext}</p>`;
+  return `<section class="abschnitt" id="abschnitt-zentrale"><div class="tafel"><div class="oben"><div><h2>${v.titel}</h2><p>${v.text}</p><span class="hinweis">${v.hinweis}</span></div>${nachOben()}</div>
+   <div class="vorschau"><div class="fenster"><div class="leiste"><i></i><i></i><i></i><span>RepoCity Zentrale</span></div>
+    <div class="zv-reiter">${v.reiter.map((r,i)=>`<b class="${i?'':'an'}">${r}</b>`).join('')}</div>
+    <div class="zv-teil"><h5>${v.ueberblick}</h5><div class="zv-spalten">
+      <div class="zv-karte zv-firma"><b>${v.firma[0]}</b><small>${v.firma[1]}</small>${pl('l','m','k')}</div>
+      <div class="zv-karte zv-server"><b>${v.server[0]}</b><small>${v.server[1]}</small>${pl('m','l','k')}</div>
+      <div class="zv-karte zv-privat"><b>${v.privat[0]}</b><small>${v.privat[1]}</small>${pl('k','m','l')}</div></div></div>
+    <div class="zv-teil"><h5>${v.post}</h5><div class="zv-post">${v.postfach.map(p=>`<div class="zv-karte zv-neutral"><b class="mono">${p}</b><small>${v.wartend}</small>${pl('l','m','l','k')}</div>`).join('')}</div></div>
+    <div class="zv-teil"><h5>${v.zahlen}</h5><div class="zv-zahlen">${v.zahl.map(z=>`<div class="zv-karte zv-neutral"><small>${z}</small><div class="zv-zahl">– – –</div>${pl('m')}</div>`).join('')}</div></div>
+   </div><div>${handy}</div></div></div></section>`;
+}
+const beobachter=new IntersectionObserver(eintraege=>eintraege.forEach(e=>{if(e.isIntersecting){e.target.classList.add('sichtbar');beobachter.unobserve(e.target);}}),{rootMargin:'0px 0px -12% 0px'});
+function einblenden(){ document.querySelectorAll('.abschnitt').forEach(e=>beobachter.observe(e)); markiere(); }
+function pfad(x1,y1,x2,y2){const m=(y1+y2)/2;return `M ${x1} ${y1} C ${x1} ${m}, ${x2} ${m}, ${x2} ${y2}`;}
+function linie(svg,d,aktiv,verz){
+  svg.insertAdjacentHTML('beforeend',`<path class="spur" d="${d}"/><path class="strahl${aktiv?'':' ruhig'}" pathLength="2400" style="animation-delay:${verz}s" d="${d}"/>`);
+}
+function zeichneStrahlen(){
+  const org=$('#org'), svg=$('#strahlen'); const o=org.getBoundingClientRect();
+  svg.setAttribute('viewBox',`0 0 ${o.width} ${o.height}`); svg.innerHTML='';
+  const r=e=>{const b=e.getBoundingClientRect();return{cx:b.left-o.left+b.width/2,top:b.top-o.top,bot:b.bottom-o.top};};
+  const chef=r($('#kn-chef')), zen=r($('#kn-zentrale'));
+  linie(svg,pfad(chef.cx,chef.bot,zen.cx,zen.top),true,0);
+  const kacheln=[...document.querySelectorAll('.bereich')];
+  const ersteReihe=Math.min(...kacheln.map(k=>k.getBoundingClientRect().top));
+  kacheln.forEach((k,i)=>{
+    const kb=k.getBoundingClientRect(); const b=r(k);
+    const B=BEREICHE.find(x=>x.id===k.dataset.id); const aktiv=B.ablaeufe.some(x=>x.s==='a');
+    let d;
+    if(kb.top-ersteReihe<4){ d=pfad(zen.cx,zen.bot,b.cx,b.top); }
+    else{
+      const lx=kb.left-o.left, gx=lx-11, oben=ersteReihe-o.top-22, ey=b.top+34;
+      const m=(zen.bot+oben)/2;
+      d=`M ${zen.cx} ${zen.bot} C ${zen.cx} ${m}, ${gx} ${m}, ${gx} ${oben} L ${gx} ${ey-10} Q ${gx} ${ey} ${lx} ${ey}`;
+    }
+    linie(svg,d,aktiv,(i*0.45)%4);
+  });
+  document.querySelectorAll('.kette').forEach(kette=>{
+    const ks=kette.querySelector('.ketten-strahlen'), ko=kette.getBoundingClientRect(); ks.setAttribute('viewBox',`0 0 ${ko.width} ${ko.height}`); ks.innerHTML='';
+    const items=[...kette.querySelectorAll('.ablauf')];
+    for(let i=0;i<items.length-1;i++){
+      const a=items[i].getBoundingClientRect(), b=items[i+1].getBoundingClientRect();
+      if(Math.abs(a.top-b.top)>4) continue;
+      const ay=a.top-ko.top+a.height/2, by=b.top-ko.top+b.height/2;
+      linie(ks,`M ${a.right-ko.left} ${ay} L ${b.left-ko.left} ${by}`,items[i].dataset.s==='a'&&items[i+1].dataset.s==='a',(i*0.5)%4);
+    }
+  });
+}
+document.querySelectorAll('.sprache button').forEach(b=>b.onclick=()=>{L=b.dataset.lang;document.querySelectorAll('.sprache button').forEach(x=>x.classList.toggle('an',x===b));render();});
+addEventListener('resize',()=>requestAnimationFrame(zeichneStrahlen));
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const buehne=$('#logoBuehne'); let wartet=false;
+  const schwebe=()=>{ wartet=false; const h=buehne.offsetHeight, y=Math.min(scrollY,h), t=y/h;
+    buehne.style.transform=`translateY(${y}px)`; buehne.style.opacity=String(1-t); };
+  addEventListener('scroll',()=>{ if(!wartet){ wartet=true; requestAnimationFrame(schwebe); } },{passive:true});
+}
+new ResizeObserver(()=>requestAnimationFrame(zeichneStrahlen)).observe(document.body);
+render();
+</script>
+<script type="module">
+import * as THREE from './assets/three.module.min.js';
+const DROP_COUNT=8,TAP=0.45,HOVER=0.2,HOVER_INT=0.6,LIFE=9,MAXPR=2,MAXF=0.25;
+const VS=`attribute vec3 position;attribute vec2 uv;varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.0,1.0);}`;
+const FS=`precision highp float;varying vec2 vUv;uniform sampler2D image;uniform vec2 cover;uniform float t,aspect;uniform vec4 drops[${DROP_COUNT}];
+float wave(vec2 p,vec2 m,float t0,float s){float dt=t-t0;if(s<=0.0||dt<0.0||dt>${LIFE.toFixed(1)})return 0.0;float r=length(p-m);float x=r-(0.03+dt*0.42);float b=0.1+dt*0.15;float hull=x>0.0?exp(-x*x*300.0):exp(-x*x/(b*b));return s*sin(x*30.0)*hull*exp(-dt*0.45)/(1.0+r*1.5);}
+float height(vec2 p){float h=0.0;for(int i=0;i<${DROP_COUNT};i++)h+=wave(p,drops[i].xy,drops[i].z,drops[i].w);return h;}
+void main(){vec2 p=(vUv-0.5)*vec2(aspect,1.0)*2.0;float e=0.004,h0=height(p);vec2 g=vec2(h0-height(p+vec2(e,0.0)),h0-height(p+vec2(0.0,e)))/e;vec2 uv=(vUv-0.5)*cover+0.5+g*vec2(1.0,aspect)*0.0013;vec3 c=texture2D(image,clamp(uv,0.0,1.0)).rgb;vec3 n=normalize(vec3(g*0.06,1.0));float glint=pow(max(dot(n,normalize(vec3(-0.45,0.6,0.66))),0.0),28.0);float shade=clamp(dot(g,vec2(0.45,-0.6))*0.035,-0.22,0.22);c=c*(1.0+shade)+vec3(1.0,0.93,0.8)*glint*0.22;gl_FragColor=vec4(c,1.0);}`;
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ const box=document.getElementById('logoBuehne'), pic=document.getElementById('logoBild');
+ if(!pic.complete) await new Promise(r=>pic.addEventListener('load',r,{once:true}));
+ await pic.decode().catch(()=>{});
+ const bmp=await createImageBitmap(pic,{imageOrientation:'flipY'});
+ const canvas=document.createElement('canvas'); canvas.className='wasserbild'; box.append(canvas);
+ const rd=new THREE.WebGLRenderer({canvas,alpha:false,antialias:false}); rd.outputColorSpace=THREE.LinearSRGBColorSpace;
+ const tex=new THREE.Texture(bmp); tex.flipY=false; tex.colorSpace=THREE.NoColorSpace; tex.minFilter=THREE.LinearFilter; tex.generateMipmaps=false; tex.needsUpdate=true;
+ const drops=Array.from({length:DROP_COUNT},()=>new THREE.Vector4(0,0,-100,0));
+ const U={image:{value:tex},cover:{value:new THREE.Vector2(1,1)},t:{value:0},aspect:{value:1},drops:{value:drops}};
+ const quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.RawShaderMaterial({vertexShader:VS,fragmentShader:FS,uniforms:U,depthTest:false}));
+ const stage=new THREE.Scene(); stage.add(quad); const cam=new THREE.Camera();
+ let clock=0,last=0,lastDrop=-100,next=0,lastHover=-100,running=false;
+ const cov=(ba,ia)=>ba>ia?new THREE.Vector2(1,ia/ba):new THREE.Vector2(ba/ia,1);
+ function layout(){const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;rd.setPixelRatio(Math.min(devicePixelRatio,MAXPR));rd.setSize(w,h,false);U.aspect.value=w/h;U.cover.value=cov(w/h,pic.naturalWidth/pic.naturalHeight);}
+ function frame(now){const s=now/1000;clock+=Math.min(s-last,MAXF);last=s;U.t.value=clock;rd.render(stage,cam);if(clock-lastDrop<LIFE){requestAnimationFrame(frame);return;}canvas.classList.remove('ist-aktiv');running=false;}
+ function drop(x,y,st){const b=box.getBoundingClientRect();if(x<b.left||x>b.right||y<b.top||y>b.bottom)return;const u=2/b.height;drops[next].set((x-b.left)*u-b.width/b.height,1-(y-b.top)*u,clock,st);next=(next+1)%DROP_COUNT;lastDrop=clock;canvas.classList.add('ist-aktiv');if(running)return;running=true;last=performance.now()/1000;requestAnimationFrame(frame);}
+ box.addEventListener('pointerdown',e=>drop(e.clientX,e.clientY,TAP));
+ box.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const n=performance.now()/1000;if(n-lastHover<HOVER_INT)return;lastHover=n;drop(e.clientX,e.clientY,HOVER);});
+ new ResizeObserver(layout).observe(box); layout();
+}
+</script>
+</body>
+</html>
