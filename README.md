@@ -61,8 +61,8 @@ Each area lists its processes with status, trigger and – where a person decide
 ## Run it yourself
 
 ```bash
-git clone https://github.com/DanielHuette/RepoCity.git
-cd RepoCity/web
+git clone https://github.com/DanielHuette/firma-repocity.git
+cd firma-repocity/web
 python3 -m http.server 8000
 ```
 

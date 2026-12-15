@@ -61,8 +61,8 @@ Jeder Bereich zeigt seine Abläufe mit Stand, Auslöser und – wo ein Mensch en
 ## Selbst starten
 
 ```bash
-git clone https://github.com/DanielHuette/RepoCity.git
-cd RepoCity/web
+git clone https://github.com/DanielHuette/firma-repocity.git
+cd firma-repocity/web
 python3 -m http.server 8000
 ```
 
