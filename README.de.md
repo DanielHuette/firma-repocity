@@ -45,7 +45,7 @@ Jeder Bereich zeigt seine Abläufe mit Stand, Auslöser und – wo ein Mensch en
 
 - **Ein eigener Server** bei Hostinger. Alles läuft dort, auch Tests; GitHub dient nur als Ablage.
 - **n8n** (selbst betrieben) für Abläufe zwischen Postfach, Kundenverwaltung, Webseiten und Berichten, mit einem Fehler-Ablauf, der jede Störung meldet.
-- **PostgreSQL** mit zeitgesteuerten Abläufen für Mahnwesen, Abo-Rechnungen, Nachfassen, Bewertungsanfragen und Erinnerungen.
+- **PostgreSQL** mit zeitgesteuerten Abläufen für Mahnwesen, Abo-Rechnungen, Bewertungsanfragen und Erinnerungen.
 - **Kundenverwaltung und Kundenbereich** als eigene Webanwendungen: Angebote, Verträge, Rechnungen, Freigaben durch den Kunden.
 - **Freigaben** als eigene Datensätze; die Steuerungszentrale schickt sie als Push-Nachricht und nimmt die Entscheidung entgegen.
 - **Telefonassistentin** mit LiveKit, Spracherkennung (Whisper) und Stimme lokal auf dem Server.

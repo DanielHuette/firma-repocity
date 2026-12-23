@@ -45,7 +45,7 @@ Each area lists its processes with status, trigger and – where a person decide
 
 - **One own server** at Hostinger. Everything runs there, tests included; GitHub only holds the code.
 - **n8n** (self-hosted) for processes between inbox, CRM, websites and reports, with an error workflow that reports every failure.
-- **PostgreSQL** with scheduled routines for dunning, subscription invoices, follow-ups, review requests and reminders.
+- **PostgreSQL** with scheduled routines for dunning, subscription invoices, review requests and reminders.
 - **CRM and customer area** as separate web applications: quotes, contracts, invoices, approvals by the customer.
 - **Approvals** as their own records; the control centre sends them as push notifications and takes the decision.
 - **Phone assistant** with LiveKit, speech recognition (Whisper) and voice running locally on the server.
